@@ -1,0 +1,30 @@
+name: Scheduled Encrypted GitHub Backup
+
+on:
+  schedule:
+    - cron: '30 20 * * *' # 02:00 AM IST daily
+  workflow_dispatch:
+    inputs:
+      backup_type:
+        description: 'Backup type (daily, weekly, monthly, manual)'
+        required: true
+        default: 'daily'
+
+permissions:
+  contents: read
+
+jobs:
+  trigger_encrypted_backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Supabase Encrypted Backup Edge Function
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BACKUP_TYPE: ${{ github.event.inputs.backup_type || 'daily' }}
+        run: |
+          curl --fail-with-body -X POST \
+            "${SUPABASE_URL}/functions/v1/github-encrypted-backup" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "{\"backup_type\":\"${BACKUP_TYPE}\"}"

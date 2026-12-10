@@ -1,0 +1,22 @@
+{
+  "@@locale": "en",
+  "appTitle": "TaskSync Pro",
+  "tagline": "Plan Smarter. Work Together. Achieve More.",
+  "navDashboard": "Dashboard",
+  "navTasks": "Tasks",
+  "navCalendar": "Calendar",
+  "navProjects": "Projects",
+  "navMore": "More",
+  "quickAdd": "Quick Add",
+  "todayTasks": "Today's Tasks",
+  "overdueTasks": "Overdue Tasks",
+  "upcomingTasks": "Upcoming Tasks",
+  "completedTasks": "Completed Tasks",
+  "syncStatus": "Sync Status",
+  "lastBackup": "Last GitHub Backup",
+  "offlineMode": "Offline Mode",
+  "onlineSynced": "Synced",
+  "settings": "Settings",
+  "language": "Language",
+  "theme": "Theme"
+}

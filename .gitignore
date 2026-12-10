@@ -1,0 +1,57 @@
+# TaskSync Pro - Gitignore
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+**/generated_plugin_registrant.dart
+*.g.dart
+*.freezed.dart
+*.gr.dart
+
+# Android / Gradle / Signing
+android/.gradle/
+android/captures/
+android/gradlew
+android/gradlew.bat
+android/local.properties
+android/key.properties
+android/app/release/
+*.jks
+*.keystore
+*.p12
+*.pem
+*.mobileprovision
+
+# Firebase / Google Services (do not commit live credentials)
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+lib/firebase_options.dart
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+.supabase/
+
+# Logs & temp
+*.log
+logs/
+tmp/
+temp/
+coverage/
+*.lcov
+
+# IDE
+.idea/
+*.iml
+.vscode/
+!/.vscode/extensions.json

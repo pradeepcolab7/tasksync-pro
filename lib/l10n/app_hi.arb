@@ -1,0 +1,22 @@
+{
+  "@@locale": "hi",
+  "appTitle": "TaskSync Pro",
+  "tagline": "स्मार्ट योजना बनाएं। साथ मिलकर काम करें। अधिक हासिल करें।",
+  "navDashboard": "डैशबोर्ड",
+  "navTasks": "कार्य",
+  "navCalendar": "कैलेंडर",
+  "navProjects": "प्रोजेक्ट्स",
+  "navMore": "अधिक",
+  "quickAdd": "त्वरित जोड़ें",
+  "todayTasks": "आज के कार्य",
+  "overdueTasks": "विलंबित कार्य",
+  "upcomingTasks": "आगामी कार्य",
+  "completedTasks": "पूर्ण कार्य",
+  "syncStatus": "सिंक स्थिति",
+  "lastBackup": "अंतिम GitHub बैकअप",
+  "offlineMode": "ऑफ़लाइन मोड",
+  "onlineSynced": "सिंक हो गया",
+  "settings": "सेटिंग्स",
+  "language": "भाषा",
+  "theme": "थीम"
+}
