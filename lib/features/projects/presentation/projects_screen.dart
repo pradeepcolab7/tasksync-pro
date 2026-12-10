@@ -44,6 +44,39 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen>
 
     return Column(
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Projects Workspace',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                    Text(
+                      'Plan outcomes, then organize their linked tasks.',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              FilledButton.icon(
+                key: const Key('create_project_button'),
+                onPressed: () => _projectDialog(context, db, userId, wsId),
+                icon: const Icon(Icons.create_new_folder_rounded, size: 18),
+                label: const Text('New Project'),
+              ),
+            ],
+          ),
+        ),
         TabBar(
           controller: _tabCtrl,
           tabs: const [
@@ -89,12 +122,10 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen>
                       itemCount: projects.length,
                       itemBuilder: (_, i) {
                         final p = projects[i];
-                        final linked = tasks
-                            .where((t) => t.projectId == p.id)
-                            .toList();
-                        final done = linked
-                            .where((t) => t.status == 'completed')
-                            .length;
+                        final linked =
+                            tasks.where((t) => t.projectId == p.id).toList();
+                        final done =
+                            linked.where((t) => t.status == 'completed').length;
                         final pct = linked.isNotEmpty
                             ? (done / linked.length * 100).round()
                             : p.progressPct;

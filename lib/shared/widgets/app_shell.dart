@@ -62,6 +62,7 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).matchedLocation;
     final selectedIdx = _selectedIndex(location);
+    final isProjectsRoute = location.startsWith('/projects');
     final width = MediaQuery.sizeOf(context).width;
     final isWide = width >= 840;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -104,6 +105,7 @@ class AppShell extends ConsumerWidget {
                     _TopHeaderBar(
                       isDark: isDark,
                       isWide: isWide,
+                      showQuickAdd: !isProjectsRoute,
                       syncSummaryStatus: syncSummary.status.name.toUpperCase(),
                       isSynced: syncSummary.status.name == 'synced',
                       langCode: locale.languageCode.toUpperCase(),
@@ -162,7 +164,7 @@ class AppShell extends ConsumerWidget {
                     ),
                   ],
                 ),
-          floatingActionButton: isWide
+          floatingActionButton: isWide || isProjectsRoute
               ? null
               : FloatingActionButton(
                   heroTag: 'mobile_quick_add',
@@ -305,9 +307,8 @@ class _SidebarNav extends StatelessWidget {
               itemBuilder: (_, i) {
                 final d = destinations[i];
                 final selected = i == selectedIdx;
-                final activeColor = isDark
-                    ? AppTokens.darkAccent
-                    : AppTokens.primaryIndigo;
+                final activeColor =
+                    isDark ? AppTokens.darkAccent : AppTokens.primaryIndigo;
                 return Tooltip(
                   message: d.label,
                   child: InkWell(
@@ -315,8 +316,8 @@ class _SidebarNav extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
                       height: 44,
-                      padding: EdgeInsets.symmetric(
-                          horizontal: collapsed ? 0 : 12),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: collapsed ? 0 : 12),
                       decoration: BoxDecoration(
                         color: selected
                             ? (isDark
@@ -401,6 +402,7 @@ class _TopHeaderBar extends StatelessWidget {
   const _TopHeaderBar({
     required this.isDark,
     required this.isWide,
+    required this.showQuickAdd,
     required this.syncSummaryStatus,
     required this.isSynced,
     required this.langCode,
@@ -415,6 +417,7 @@ class _TopHeaderBar extends StatelessWidget {
 
   final bool isDark;
   final bool isWide;
+  final bool showQuickAdd;
   final String syncSummaryStatus;
   final bool isSynced;
   final String langCode;
@@ -511,7 +514,7 @@ class _TopHeaderBar extends StatelessWidget {
             icon: const Icon(Icons.mic_none_rounded, size: 20),
             onPressed: onVoiceTap,
           ),
-          if (isWide) ...[
+          if (isWide && showQuickAdd) ...[
             const SizedBox(width: 4),
             OutlinedButton.icon(
               onPressed: onQuickAdd,

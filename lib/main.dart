@@ -10,6 +10,7 @@ import 'core/services/settings_persistence.dart';
 import 'core/services/supabase_service.dart';
 import 'core/services/sync_service.dart';
 import 'core/theme/app_theme.dart';
+import 'shared/widgets/creator_credit.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -133,7 +134,16 @@ class _TaskSyncProAppState extends ConsumerState<TaskSyncProApp> {
         final mq = MediaQuery.of(context);
         return MediaQuery(
           data: mq.copyWith(textScaler: TextScaler.linear(fontScale)),
-          child: child ?? const SizedBox.shrink(),
+          child: Stack(
+            children: [
+              child ?? const SizedBox.shrink(),
+              Positioned(
+                right: 10,
+                bottom: mq.size.width < 840 ? 88 : 10,
+                child: const CreatorCredit(),
+              ),
+            ],
+          ),
         );
       },
     );

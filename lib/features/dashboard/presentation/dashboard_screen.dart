@@ -81,12 +81,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               !highPriorityTasks.contains(t)),
         ].take(4).toList();
 
-        final filteredRecent = tasks.where((t) {
-          final dt = t.dueAt?.toLocal() ?? t.createdAt.toLocal();
-          if (_tableFilter == 'Weekly') return !dt.isBefore(weekStart);
-          if (_tableFilter == 'Monthly') return !dt.isBefore(monthStart);
-          return true;
-        }).take(6).toList();
+        final filteredRecent = tasks
+            .where((t) {
+              final dt = t.dueAt?.toLocal() ?? t.createdAt.toLocal();
+              if (_tableFilter == 'Weekly') return !dt.isBefore(weekStart);
+              if (_tableFilter == 'Monthly') return !dt.isBefore(monthStart);
+              return true;
+            })
+            .take(6)
+            .toList();
 
         return RefreshIndicator(
           onRefresh: () async {
@@ -387,7 +390,6 @@ class _HeroCreateTaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final border = isDark ? AppTokens.darkBorder : AppTokens.lightBorder;
-    final boxBg = isDark ? const Color(0xFF0E1426) : AppTokens.lightBackground;
 
     return Card(
       child: Padding(
@@ -396,64 +398,35 @@ class _HeroCreateTaskCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              height: 112,
-              padding: const EdgeInsets.all(12),
+              height: 148,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: boxBg,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: isDark
+                      ? const [Color(0xFF0E1426), Color(0xFF171B46)]
+                      : const [Color(0xFFF8FAFF), Color(0xFFECEEFF)],
+                ),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: border),
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          height: 10,
-                          width: 90,
-                          decoration: BoxDecoration(
-                            color: AppTokens.darkAccent.withValues(alpha: 0.45),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Container(
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: Colors.grey.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Container(
-                          height: 8,
-                          width: 110,
-                          decoration: BoxDecoration(
-                            color: Colors.grey.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                      ],
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset(
+                  'assets/images/dashboard_productivity_hero.png',
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                  semanticLabel:
+                      'Productivity checklist and calendar illustration',
+                  errorBuilder: (_, __, ___) => const Center(
+                    child: Icon(
+                      Icons.task_alt_rounded,
+                      size: 54,
+                      color: AppTokens.darkAccent,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Container(
-                    width: 48,
-                    decoration: BoxDecoration(
-                      color: AppTokens.primaryIndigo.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                          color: AppTokens.primaryIndigo.withValues(alpha: 0.35)),
-                    ),
-                    child: const Center(
-                      child: Icon(Icons.add_task_rounded,
-                          color: AppTokens.darkAccent, size: 22),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
             const SizedBox(height: 14),
@@ -777,8 +750,7 @@ class _TodayTaskStackCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: tint.withValues(alpha: isDark ? 0.18 : 0.10),
                         borderRadius: BorderRadius.circular(10),
-                        border:
-                            Border.all(color: tint.withValues(alpha: 0.35)),
+                        border: Border.all(color: tint.withValues(alpha: 0.35)),
                       ),
                       child: Row(
                         children: [
@@ -889,16 +861,14 @@ class _ActiveProjectsColumn extends StatelessWidget {
             else
               ...List.generate(topProjects.length, (i) {
                 final p = topProjects[i];
-                final pTasks =
-                    tasks.where((t) => t.projectId == p.id).toList();
+                final pTasks = tasks.where((t) => t.projectId == p.id).toList();
                 final done =
                     pTasks.where((t) => t.status == 'completed').length;
                 final pct = pTasks.isNotEmpty
                     ? (done / pTasks.length * 100).round()
                     : p.progressPct;
-                final barColor = i == 0
-                    ? AppTokens.darkAccent
-                    : const Color(0xFFD946EF);
+                final barColor =
+                    i == 0 ? AppTokens.darkAccent : const Color(0xFFD946EF);
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -1064,8 +1034,8 @@ class _RecentTasksTableCard extends StatelessWidget {
                   onTap: onOpenTasks,
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 8, horizontal: 4),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                     child: Row(
                       children: [
                         CircleAvatar(
