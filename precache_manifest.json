@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "url": "assets/AssetManifest.20e54225.bin",
+      "hash": "20e54225",
+      "size": 648,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/AssetManifest.bin.06df8082.json",
+      "hash": "06df8082",
+      "size": 866,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/FontManifest.52585f98.json",
+      "hash": "52585f98",
+      "size": 91,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/NOTICES.376d79eb",
+      "hash": "376d79eb",
+      "size": 1530315,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/branding/favicon.635e6ac5.png",
+      "hash": "635e6ac5",
+      "size": 395,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/branding/ic_launcher_foreground.178d208c.png",
+      "hash": "178d208c",
+      "size": 3539,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/branding/ic_notification.2e4b497a.png",
+      "hash": "2e4b497a",
+      "size": 630,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/branding/logo_dark.58c25569.png",
+      "hash": "58c25569",
+      "size": 4774,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/branding/logo_light.56a628b1.png",
+      "hash": "56a628b1",
+      "size": 4780,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/branding/splash_logo.c0c1ef8d.png",
+      "hash": "c0c1ef8d",
+      "size": 4774,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/dashboard_productivity_hero.b41d1ae8.png",
+      "hash": "b41d1ae8",
+      "size": 1359175,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/fonts/MaterialIcons-Regular.f0ce402a.otf",
+      "hash": "f0ce402a",
+      "size": 15060,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/shaders/ink_sparkle.2dca5ab9.frag",
+      "hash": "2dca5ab9",
+      "size": 8890,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/shaders/stretch_effect.ab412f07.frag",
+      "hash": "ab412f07",
+      "size": 6737,
+      "urlHashed": true
+    },
+    {
+      "url": "drift_worker.js",
+      "hash": "f0a9b870",
+      "size": 355298,
+      "urlHashed": false
+    },
+    {
+      "url": "favicon.png",
+      "hash": "635e6ac5",
+      "size": 395,
+      "urlHashed": false
+    },
+    {
+      "url": "flutter.js",
+      "hash": "d2e7708f",
+      "size": 13169,
+      "urlHashed": false
+    },
+    {
+      "url": "flutter_bootstrap.js",
+      "hash": "f4c4893f",
+      "size": 14582,
+      "urlHashed": false
+    },
+    {
+      "url": "icons/Icon-192.png",
+      "hash": "3dce9907",
+      "size": 5292,
+      "urlHashed": false
+    },
+    {
+      "url": "icons/Icon-512.png",
+      "hash": "baccb205",
+      "size": 8252,
+      "urlHashed": false
+    },
+    {
+      "url": "icons/Icon-maskable-192.png",
+      "hash": "d2c842e2",
+      "size": 5594,
+      "urlHashed": false
+    },
+    {
+      "url": "icons/Icon-maskable-512.png",
+      "hash": "6aee06cd",
+      "size": 20998,
+      "urlHashed": false
+    },
+    {
+      "url": "index.html",
+      "hash": "b22cf888",
+      "size": 2267,
+      "urlHashed": false
+    },
+    {
+      "url": "main.dart.97d9154c.js",
+      "hash": "97d9154c",
+      "size": 6352061,
+      "urlHashed": true
+    },
+    {
+      "url": "manifest.json",
+      "hash": "02e7d2a5",
+      "size": 992,
+      "urlHashed": false
+    },
+    {
+      "url": "sqlite3.wasm",
+      "hash": "922a76b1",
+      "size": 730989,
+      "urlHashed": false
+    },
+    {
+      "url": "version.json",
+      "hash": "f3769d6f",
+      "size": 94,
+      "urlHashed": false
+    }
+  ]
+}
