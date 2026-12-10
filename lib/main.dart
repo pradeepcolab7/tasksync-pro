@@ -5,6 +5,7 @@ import 'app/providers.dart';
 import 'core/config/app_config.dart';
 import 'core/router/app_router.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/settings_persistence.dart';
 import 'core/services/supabase_service.dart';
 import 'core/theme/app_theme.dart';
 
@@ -13,9 +14,22 @@ Future<void> main() async {
   await NotificationService.initialize();
   await SupabaseService.initialize();
 
+  final savedTheme = await SettingsPersistence.loadThemeChoice();
+  final savedAccent = await SettingsPersistence.loadAccentColor();
+  final savedFontScale = await SettingsPersistence.loadFontScale();
+  final savedLocale = await SettingsPersistence.loadLocale();
+
   runApp(
-    const ProviderScope(
-      child: TaskSyncProApp(),
+    ProviderScope(
+      overrides: [
+        if (savedTheme != null) themeChoiceProvider.overrideWith((_) => savedTheme),
+        if (savedAccent != null)
+          accentColorProvider.overrideWith((_) => savedAccent),
+        if (savedFontScale != null)
+          fontScaleProvider.overrideWith((_) => savedFontScale),
+        if (savedLocale != null) localeProvider.overrideWith((_) => savedLocale),
+      ],
+      child: const TaskSyncProApp(),
     ),
   );
 }

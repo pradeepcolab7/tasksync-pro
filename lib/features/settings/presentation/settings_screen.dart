@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/services/demo_data_service.dart';
 import '../../../core/services/security_service.dart';
+import '../../../core/services/settings_persistence.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -85,8 +86,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         value: AppThemeChoice.system, label: Text('System')),
                   ],
                   selected: {themeChoice},
-                  onSelectionChanged: (s) =>
-                      ref.read(themeChoiceProvider.notifier).state = s.first,
+                  onSelectionChanged: (s) async {
+                    ref.read(themeChoiceProvider.notifier).state = s.first;
+                    await SettingsPersistence.saveThemeChoice(s.first);
+                  },
                 ),
                 const SizedBox(height: 16),
                 const Text('Accent Color',
@@ -95,16 +98,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Wrap(
                   spacing: 10,
                   children: [
+                    AppTokens.darkAccent,
+                    AppTokens.primaryIndigo,
                     AppTheme.tealAccent,
                     const Color(0xFF0F4C81),
-                    Colors.indigo,
                     Colors.deepOrange,
                     const Color(0xFF059669),
                   ]
                       .map((c) => InkWell(
-                            onTap: () => ref
-                                .read(accentColorProvider.notifier)
-                                .state = c,
+                            onTap: () async {
+                              ref.read(accentColorProvider.notifier).state = c;
+                              await SettingsPersistence.saveAccentColor(c);
+                            },
                             child: CircleAvatar(
                               backgroundColor: c,
                               radius: 16,
@@ -119,8 +124,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   max: 1.35,
                   divisions: 10,
                   value: fontScale,
-                  onChanged: (v) =>
-                      ref.read(fontScaleProvider.notifier).state = v,
+                  onChanged: (v) async {
+                    ref.read(fontScaleProvider.notifier).state = v;
+                    await SettingsPersistence.saveFontScale(v);
+                  },
                 ),
               ],
             ),
@@ -139,9 +146,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 DropdownMenuItem(value: 'en', child: Text('English')),
                 DropdownMenuItem(value: 'hi', child: Text('हिन्दी (Hindi)')),
               ],
-              onChanged: (code) {
+              onChanged: (code) async {
                 if (code != null) {
-                  ref.read(localeProvider.notifier).state = Locale(code);
+                  final next = Locale(code);
+                  ref.read(localeProvider.notifier).state = next;
+                  await SettingsPersistence.saveLocale(next);
                 }
               },
             ),

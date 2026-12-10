@@ -33,13 +33,16 @@ class AiAssistantService {
     final lower = input.toLowerCase();
 
     String priority = 'medium';
-    if (lower.contains('critical')) {
+    if (lower.contains('critical') || lower.contains('highest')) {
       priority = 'critical';
     } else if (lower.contains('urgent') || lower.contains('asap')) {
       priority = 'urgent';
-    } else if (lower.contains('high priority') || lower.contains('important')) {
+    } else if (lower.contains('high priority') ||
+        lower.contains('important') ||
+        RegExp(r'\bhigh\b').hasMatch(lower)) {
       priority = 'high';
-    } else if (lower.contains('low priority')) {
+    } else if (lower.contains('low priority') ||
+        RegExp(r'\blow\b').hasMatch(lower)) {
       priority = 'low';
     }
 

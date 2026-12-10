@@ -24,12 +24,14 @@ final activeWorkspaceIdProvider = StateProvider<String>((ref) {
 });
 
 final themeChoiceProvider = StateProvider<AppThemeChoice>((ref) {
-  return AppThemeChoice.system;
+  return AppThemeChoice.dark;
 });
 
 final accentColorProvider = StateProvider<Color>((ref) {
-  return AppTheme.tealAccent;
+  return AppTokens.primaryIndigo;
 });
+
+final sidebarCollapsedProvider = StateProvider<bool>((ref) => false);
 
 final localeProvider = StateProvider<Locale>((ref) {
   return const Locale('en');

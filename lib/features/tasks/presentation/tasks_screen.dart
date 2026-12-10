@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../../../app/providers.dart';
 import '../../../core/database/local_database.dart';
 import '../../../core/services/export_service.dart';
+import '../../../core/theme/app_theme.dart';
 import 'quick_add_sheet.dart';
 
 class TasksScreen extends ConsumerStatefulWidget {
@@ -17,6 +19,8 @@ class TasksScreen extends ConsumerStatefulWidget {
 
 class _TasksScreenState extends ConsumerState<TasksScreen> {
   String _filter = 'All';
+  String _priorityFilter = 'all';
+  String _sortBy = 'due'; // due | priority | title | newest
   bool _eisenhowerView = false;
   bool _showRecycleBin = false;
 
@@ -70,6 +74,38 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                             .toList(),
                       ),
                     ),
+                  ),
+                  PopupMenuButton<String>(
+                    tooltip: 'Sort Tasks',
+                    icon: const Icon(Icons.sort),
+                    onSelected: (s) => setState(() => _sortBy = s),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'due', child: Text('Sort: Due Date')),
+                      PopupMenuItem(
+                          value: 'priority', child: Text('Sort: Priority')),
+                      PopupMenuItem(
+                          value: 'title', child: Text('Sort: Title A-Z')),
+                      PopupMenuItem(
+                          value: 'newest', child: Text('Sort: Newest')),
+                    ],
+                  ),
+                  PopupMenuButton<String>(
+                    tooltip: 'Filter by Priority',
+                    icon: const Icon(Icons.filter_list),
+                    onSelected: (p) => setState(() => _priorityFilter = p),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                          value: 'all', child: Text('Priority: All')),
+                      PopupMenuItem(
+                          value: 'critical', child: Text('Priority: Critical')),
+                      PopupMenuItem(
+                          value: 'urgent', child: Text('Priority: Urgent')),
+                      PopupMenuItem(
+                          value: 'high', child: Text('Priority: High')),
+                      PopupMenuItem(
+                          value: 'medium', child: Text('Priority: Medium')),
+                      PopupMenuItem(value: 'low', child: Text('Priority: Low')),
+                    ],
                   ),
                   IconButton(
                     tooltip: 'Eisenhower Priority Matrix',
@@ -161,7 +197,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final dayAfter = tomorrowStart.add(const Duration(days: 1));
     final weekEnd = todayStart.add(const Duration(days: 7));
 
-    return items.where((t) {
+    final filtered = items.where((t) {
       if (search.isNotEmpty &&
           !t.title.toLowerCase().contains(search) &&
           !t.description.toLowerCase().contains(search) &&
@@ -169,6 +205,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         return false;
       }
       if (_showRecycleBin) return true;
+      if (_priorityFilter != 'all' && t.priority != _priorityFilter) {
+        return false;
+      }
 
       switch (_filter) {
         case 'Today':
@@ -197,14 +236,51 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           return true;
       }
     }).toList();
+
+    int priorityRank(String p) => switch (p) {
+          'critical' => 0,
+          'urgent' => 1,
+          'high' => 2,
+          'medium' => 3,
+          _ => 4,
+        };
+
+    filtered.sort((a, b) {
+      switch (_sortBy) {
+        case 'priority':
+          return priorityRank(a.priority).compareTo(priorityRank(b.priority));
+        case 'title':
+          return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+        case 'newest':
+          return b.createdAt.compareTo(a.createdAt);
+        case 'due':
+        default:
+          if (a.dueAt == null && b.dueAt == null) return 0;
+          if (a.dueAt == null) return 1;
+          if (b.dueAt == null) return -1;
+          return a.dueAt!.compareTo(b.dueAt!);
+      }
+    });
+    return filtered;
   }
 
   Widget _buildTaskCard(BuildContext context, AppDatabase db, LocalTask t) {
     final isDone = t.status == 'completed';
+    final pColor = AppTokens.priorityColor(t.priority);
+    int subTotal = 0;
+    int subDone = 0;
+    try {
+      final list = jsonDecode(t.subtasksJson) as List;
+      subTotal = list.length;
+      subDone = list.where((e) => (e as Map)['done'] == true).length;
+    } catch (_) {}
+
     return Card(
       child: ListTile(
+        onTap: () => showQuickAddTaskSheet(context, existingTask: t),
         leading: Checkbox(
           value: isDone,
+          activeColor: pColor,
           onChanged: (checked) async {
             await (db.update(db.localTasks)..where((r) => r.id.equals(t.id)))
                 .write(LocalTasksCompanion(
@@ -224,11 +300,14 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         ),
         subtitle: Text(
           '${t.categoryName} • ${t.priority.toUpperCase()} • ${t.status.replaceAll('_', ' ')}'
-          '${t.dueAt != null ? ' • Due ${t.dueAt!.toLocal().toString().substring(0, 16)}' : ''}',
+          '${t.dueAt != null ? ' • Due ${t.dueAt!.toLocal().toString().substring(0, 16)}' : ''}'
+          '${subTotal > 0 ? ' • Subtasks $subDone/$subTotal' : ''}',
         ),
         trailing: PopupMenuButton<String>(
           onSelected: (action) async {
-            if (action == 'duplicate') {
+            if (action == 'edit') {
+              await showQuickAddTaskSheet(context, existingTask: t);
+            } else if (action == 'duplicate') {
               await db.into(db.localTasks).insert(LocalTasksCompanion.insert(
                     id: const Uuid().v4(),
                     userId: t.userId,
@@ -249,6 +328,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           },
           itemBuilder: (_) => [
             if (!_showRecycleBin) ...const [
+              PopupMenuItem(value: 'edit', child: Text('Edit Task')),
               PopupMenuItem(value: 'duplicate', child: Text('Duplicate')),
               PopupMenuItem(
                   value: 'delete', child: Text('Move to Recycle Bin')),

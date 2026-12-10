@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../app/providers.dart';
 import '../../../core/database/local_database.dart';
+import '../../../core/theme/app_theme.dart';
 
 class NotesScreen extends ConsumerWidget {
   const NotesScreen({super.key});
@@ -39,7 +40,8 @@ class NotesScreen extends ConsumerWidget {
                   ),
                 ),
                 FilledButton.icon(
-                  onPressed: () => _addNoteDialog(context, db, userId, wsId),
+                  onPressed: () =>
+                      _noteDialog(context, db, userId, wsId),
                   icon: const Icon(Icons.note_add),
                   label: const Text('New Note'),
                 ),
@@ -58,25 +60,53 @@ class NotesScreen extends ConsumerWidget {
               ...notes.map(
                 (n) => Card(
                   child: ListTile(
-                    leading: Icon(
-                      n.isPinned ? Icons.push_pin : Icons.description_outlined,
-                      color: const Color(0xFF0D9488),
+                    onTap: () => _noteDialog(context, db, userId, wsId,
+                        existing: n),
+                    leading: IconButton(
+                      tooltip: n.isPinned ? 'Unpin Note' : 'Pin Note',
+                      icon: Icon(
+                        n.isPinned
+                            ? Icons.push_pin
+                            : Icons.description_outlined,
+                        color: n.isPinned
+                            ? AppTokens.darkAccent
+                            : AppTokens.lightTextSecondary,
+                      ),
+                      onPressed: () async {
+                        await (db.update(db.localNotes)
+                              ..where((r) => r.id.equals(n.id)))
+                            .write(LocalNotesCompanion(
+                                isPinned: Value(!n.isPinned)));
+                      },
                     ),
                     title: Text(n.title,
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(
-                      n.content,
+                      n.content.isEmpty ? '[${n.format}]' : n.content,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () async {
-                        await (db.update(db.localNotes)
-                              ..where((r) => r.id.equals(n.id)))
-                            .write(const LocalNotesCompanion(
-                                isDeleted: Value(true)));
-                      },
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'Edit Note',
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () => _noteDialog(
+                              context, db, userId, wsId,
+                              existing: n),
+                        ),
+                        IconButton(
+                          tooltip: 'Delete Note',
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () async {
+                            await (db.update(db.localNotes)
+                                  ..where((r) => r.id.equals(n.id)))
+                                .write(const LocalNotesCompanion(
+                                    isDeleted: Value(true)));
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -87,26 +117,39 @@ class NotesScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _addNoteDialog(
-      BuildContext context, AppDatabase db, String userId, String wsId) async {
-    final titleCtrl = TextEditingController();
-    final contentCtrl = TextEditingController();
-    String format = 'markdown';
+  Future<void> _noteDialog(
+    BuildContext context,
+    AppDatabase db,
+    String userId,
+    String wsId, {
+    LocalNote? existing,
+  }) async {
+    final titleCtrl = TextEditingController(text: existing?.title ?? '');
+    final contentCtrl = TextEditingController(text: existing?.content ?? '');
+    String format = existing?.format ?? 'markdown';
+    String? titleError;
 
     await showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
-          title: const Text('Create Note'),
+          title: Text(existing == null ? 'Create Note' : 'Edit Note'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
-                  controller: titleCtrl,
-                  decoration: const InputDecoration(labelText: 'Title')),
+                controller: titleCtrl,
+                decoration: InputDecoration(
+                  labelText: 'Title',
+                  errorText: titleError,
+                ),
+                onChanged: (_) {
+                  if (titleError != null) setS(() => titleError = null);
+                },
+              ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: format,
+                initialValue: format,
                 decoration: const InputDecoration(labelText: 'Format'),
                 items: const [
                   'markdown',
@@ -134,17 +177,31 @@ class NotesScreen extends ConsumerWidget {
                 child: const Text('Cancel')),
             FilledButton(
               onPressed: () async {
-                if (titleCtrl.text.trim().isEmpty) return;
-                await db.into(db.localNotes).insert(
-                      LocalNotesCompanion.insert(
-                        id: const Uuid().v4(),
-                        userId: userId,
-                        workspaceId: wsId,
-                        title: titleCtrl.text.trim(),
-                        content: Value(contentCtrl.text.trim()),
-                        format: Value(format),
-                      ),
-                    );
+                if (titleCtrl.text.trim().isEmpty) {
+                  setS(() => titleError = 'Please enter a note title');
+                  return;
+                }
+                if (existing == null) {
+                  await db.into(db.localNotes).insert(
+                        LocalNotesCompanion.insert(
+                          id: const Uuid().v4(),
+                          userId: userId,
+                          workspaceId: wsId,
+                          title: titleCtrl.text.trim(),
+                          content: Value(contentCtrl.text.trim()),
+                          format: Value(format),
+                        ),
+                      );
+                } else {
+                  await (db.update(db.localNotes)
+                        ..where((r) => r.id.equals(existing.id)))
+                      .write(LocalNotesCompanion(
+                    title: Value(titleCtrl.text.trim()),
+                    content: Value(contentCtrl.text.trim()),
+                    format: Value(format),
+                    updatedAt: Value(DateTime.now().toUtc()),
+                  ));
+                }
                 if (ctx.mounted) Navigator.of(ctx).pop();
               },
               child: const Text('Save'),

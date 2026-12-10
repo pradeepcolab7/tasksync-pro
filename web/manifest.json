@@ -1,11 +1,11 @@
 {
-    "name": "tasksync_pro",
-    "short_name": "tasksync_pro",
+    "name": "TaskSync Pro",
+    "short_name": "TaskSync Pro",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F8FAFC",
+    "theme_color": "#4F46E5",
+    "description": "Smart Personal, Academic and Research Productivity Manager.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

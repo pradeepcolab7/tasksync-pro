@@ -73,43 +73,86 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen>
           .watch(),
       builder: (context, snap) {
         final projects = snap.data ?? const <LocalProject>[];
-        return Scaffold(
-          body: projects.isEmpty
-              ? const Center(
-                  child: Text('No projects yet. Tap + to create one.'))
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: projects.length,
-                  itemBuilder: (_, i) {
-                    final p = projects[i];
-                    return Card(
-                      child: ListTile(
-                        leading: const CircleAvatar(
-                          backgroundColor: Color(0xFF0F4C81),
-                          child: Icon(Icons.folder, color: Colors.white),
-                        ),
-                        title: Text(p.name,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (p.description.isNotEmpty) Text(p.description),
-                            const SizedBox(height: 6),
-                            LinearProgressIndicator(
-                                value: p.progressPct / 100.0),
-                          ],
-                        ),
-                        trailing: Text('${p.progressPct}%'),
-                      ),
-                    );
-                  },
-                ),
-          floatingActionButton: FloatingActionButton.small(
-            heroTag: 'add_project_btn',
-            onPressed: () => _createProjectDialog(context, db, userId, wsId),
-            child: const Icon(Icons.create_new_folder),
-          ),
+        return StreamBuilder<List<LocalTask>>(
+          stream: (db.select(db.localTasks)
+                ..where(
+                    (t) => t.userId.equals(userId) & t.isDeleted.equals(false)))
+              .watch(),
+          builder: (context, taskSnap) {
+            final tasks = taskSnap.data ?? const <LocalTask>[];
+            return Scaffold(
+              body: projects.isEmpty
+                  ? const Center(
+                      child: Text('No projects yet. Tap + to create one.'))
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: projects.length,
+                      itemBuilder: (_, i) {
+                        final p = projects[i];
+                        final linked = tasks
+                            .where((t) => t.projectId == p.id)
+                            .toList();
+                        final done = linked
+                            .where((t) => t.status == 'completed')
+                            .length;
+                        final pct = linked.isNotEmpty
+                            ? (done / linked.length * 100).round()
+                            : p.progressPct;
+                        return Card(
+                          child: ListTile(
+                            onTap: () => _projectDialog(
+                                context, db, userId, wsId,
+                                existing: p),
+                            leading: const CircleAvatar(
+                              backgroundColor: Color(0xFF0F4C81),
+                              child: Icon(Icons.folder, color: Colors.white),
+                            ),
+                            title: Text(p.name,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (p.description.isNotEmpty)
+                                  Text(p.description),
+                                const SizedBox(height: 6),
+                                LinearProgressIndicator(value: pct / 100.0),
+                              ],
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('$pct%'),
+                                IconButton(
+                                  tooltip: 'Edit Project',
+                                  icon: const Icon(Icons.edit_outlined),
+                                  onPressed: () => _projectDialog(
+                                      context, db, userId, wsId,
+                                      existing: p),
+                                ),
+                                IconButton(
+                                  tooltip: 'Delete Project',
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: () async {
+                                    await (db.update(db.localProjects)
+                                          ..where((r) => r.id.equals(p.id)))
+                                        .write(const LocalProjectsCompanion(
+                                            isDeleted: Value(true)));
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+              floatingActionButton: FloatingActionButton.small(
+                heroTag: 'add_project_btn',
+                onPressed: () => _projectDialog(context, db, userId, wsId),
+                child: const Icon(Icons.create_new_folder),
+              ),
+            );
+          },
         );
       },
     );
@@ -282,55 +325,78 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen>
     );
   }
 
-  Future<void> _createProjectDialog(
+  Future<void> _projectDialog(
     BuildContext context,
     AppDatabase db,
     String userId,
-    String wsId,
-  ) async {
-    final nameCtrl = TextEditingController();
-    final descCtrl = TextEditingController();
+    String wsId, {
+    LocalProject? existing,
+  }) async {
+    final nameCtrl = TextEditingController(text: existing?.name ?? '');
+    final descCtrl = TextEditingController(text: existing?.description ?? '');
+    String? nameError;
     await showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('New Project'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameCtrl,
-              decoration: const InputDecoration(labelText: 'Project Name'),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) => AlertDialog(
+          title: Text(existing == null ? 'New Project' : 'Edit Project'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                decoration: InputDecoration(
+                  labelText: 'Project Name',
+                  errorText: nameError,
+                ),
+                onChanged: (_) {
+                  if (nameError != null) setS(() => nameError = null);
+                },
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: descCtrl,
+                decoration:
+                    const InputDecoration(labelText: 'Objectives / Scope'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel'),
             ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: descCtrl,
-              decoration:
-                  const InputDecoration(labelText: 'Objectives / Scope'),
+            FilledButton(
+              onPressed: () async {
+                if (nameCtrl.text.trim().isEmpty) {
+                  setS(() => nameError = 'Please enter a project name');
+                  return;
+                }
+                if (existing == null) {
+                  await db.into(db.localProjects).insert(
+                        LocalProjectsCompanion.insert(
+                          id: const Uuid().v4(),
+                          userId: userId,
+                          workspaceId: wsId,
+                          name: nameCtrl.text.trim(),
+                          description: Value(descCtrl.text.trim()),
+                        ),
+                      );
+                } else {
+                  await (db.update(db.localProjects)
+                        ..where((r) => r.id.equals(existing.id)))
+                      .write(LocalProjectsCompanion(
+                    name: Value(nameCtrl.text.trim()),
+                    description: Value(descCtrl.text.trim()),
+                    updatedAt: Value(DateTime.now().toUtc()),
+                  ));
+                }
+                if (ctx.mounted) Navigator.of(ctx).pop();
+              },
+              child: Text(existing == null ? 'Create' : 'Save'),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              if (nameCtrl.text.trim().isEmpty) return;
-              await db.into(db.localProjects).insert(
-                    LocalProjectsCompanion.insert(
-                      id: const Uuid().v4(),
-                      userId: userId,
-                      workspaceId: wsId,
-                      name: nameCtrl.text.trim(),
-                      description: Value(descCtrl.text.trim()),
-                    ),
-                  );
-              if (ctx.mounted) Navigator.of(ctx).pop();
-            },
-            child: const Text('Create'),
-          ),
-        ],
       ),
     );
   }
