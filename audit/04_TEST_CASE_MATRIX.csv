@@ -1,0 +1,14 @@
+Test ID,Module,Operation,Test Input,Expected Result,Actual Result,Pass/Fail/Blocked,Evidence
+TC-001,Tasks,Create Task + Reload,"Title: Live Check Task 100, MEDIUM",Task created and persists after reload,Task persisted across reload in Tasks & Dashboard,Pass,final_step_189.png
+TC-002,Tasks,Edit Task + Subtasks,"Edit V2 Bento Test Task, add Subtask 1, CRITICAL",Task updated with Subtasks 0/1 and CRITICAL badge,Rendered Personal • CRITICAL • pending • Subtasks 0/1,Pass,final_step_359.png
+TC-003,Tasks,Complete Task,Check completion checkbox,Status becomes completed and Dashboard updates,Status updated to completed; Dashboard Updated,Pass,final_step_189.png
+TC-004,AI / Smart Parse,Parse highest priority,"Show manuscript by today highest priority",Priority=critical Category=Research,Matched critical and Research in unit test,Pass,test/v2_redesign_and_crud_test.dart
+TC-005,Projects,Create Edit Delete Project,"V2 Test Project -> V2 Test Project Edited -> Delete",Project created updated and removed,All 3 operations succeeded,Pass,final_step_359.png
+TC-006,Notes,Create Edit Pin Delete Note,"V2 Test Note -> V2 Test Note Edited -> Pin -> Delete",Note saved edited pinned and deleted,All 4 operations succeeded,Pass,final_step_359.png
+TC-007,Goals,Empty Title Validation + Delete,"Empty title then Test Delete Goal -> Delete",Inline error shown; goal created and deleted,Showed Please enter a goal title; deleted across reload,Pass,final_step_232.png
+TC-008,Habits,Create & Delete Habit,"Test Delete Habit -> Delete Habit",Habit created and removed across reload,Removed immediately and persisted deleted,Pass,final_step_246.png
+TC-009,Research,Create & Delete Manuscript,"Test Delete Manuscript -> Delete Manuscript",Manuscript created and removed across reload,Removed immediately and persisted deleted,Pass,final_step_246.png
+TC-010,Settings,Theme Persistence,Switch Dark -> Light -> Reload,Light theme persists after reload,Light theme remained active after reload,Pass,final_step_359.png
+TC-011,Responsive,9-Viewport Layout Sweep,320/375/390/430/768/1024/1280/1440/1920px,Zero horizontal overflow and 0 console errors,scrollWidth == innerWidth on all 9 viewports; 0 errors,Pass,final_step_378.png
+TC-012,Performance,Database Scale Benchmark,"10, 100, 1000, 10000 tasks batch insert & query",Sub-second insert/query at 10k tasks,10k insert=139ms query=101ms search=2ms,Pass,test/performance_benchmark_test.dart
+TC-013,Backup,GitHub Encrypted Backup Edge Function,Run Manual Backup without Edge Function secrets,Requires Supabase auth & Edge Function secrets,Not executed without server secrets,Blocked,N/A
