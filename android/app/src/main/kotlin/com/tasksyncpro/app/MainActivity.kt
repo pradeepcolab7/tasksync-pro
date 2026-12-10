@@ -1,4 +1,4 @@
-package com.tasksyncpro.tasksync_pro
+package com.tasksyncpro.app
 
 import io.flutter.embedding.android.FlutterActivity
 

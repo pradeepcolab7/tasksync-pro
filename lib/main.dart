@@ -11,17 +11,28 @@ import 'core/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await NotificationService.initialize();
-  await SupabaseService.initialize();
+  try {
+    await NotificationService.initialize();
+  } catch (e) {
+    debugPrint('[NotificationService] Init skipped: $e');
+  }
+  try {
+    await SupabaseService.initialize();
+  } catch (e) {
+    debugPrint('[SupabaseService] Init skipped: $e');
+  }
 
   final savedTheme = await SettingsPersistence.loadThemeChoice();
   final savedAccent = await SettingsPersistence.loadAccentColor();
   final savedFontScale = await SettingsPersistence.loadFontScale();
   final savedLocale = await SettingsPersistence.loadLocale();
   final activeUid = SupabaseService.currentUserId;
-  final activeRole = activeUid != null
-      ? await SupabaseService.fetchUserRole(activeUid)
-      : 'registered_user';
+  String activeRole = 'registered_user';
+  if (activeUid != null) {
+    try {
+      activeRole = await SupabaseService.fetchUserRole(activeUid);
+    } catch (_) {}
+  }
 
   runApp(
     ProviderScope(
