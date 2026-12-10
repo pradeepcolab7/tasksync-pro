@@ -31,4 +31,21 @@ class SupabaseService {
 
   static String? get currentUserId =>
       _initialized ? Supabase.instance.client.auth.currentUser?.id : null;
+
+  static Future<String> fetchUserRole(String userId) async {
+    final client = clientOrNull;
+    if (client == null) return 'registered_user';
+    try {
+      final row = await client
+          .from('user_roles')
+          .select('role, is_suspended')
+          .eq('user_id', userId)
+          .maybeSingle();
+      if (row == null) return 'registered_user';
+      if (row['is_suspended'] == true) return 'suspended';
+      return (row['role'] as String?) ?? 'registered_user';
+    } catch (_) {
+      return 'registered_user';
+    }
+  }
 }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../app/providers.dart';
 
-class MoreMenuScreen extends StatelessWidget {
+class MoreMenuScreen extends ConsumerWidget {
   const MoreMenuScreen({super.key});
 
   static const _items = [
@@ -86,13 +88,25 @@ class MoreMenuScreen extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final role = ref.watch(userRoleProvider);
+    final isAdmin = role == 'super_admin' || role == 'admin';
+    final items = [
+      if (isAdmin)
+        (
+          route: '/admin',
+          title: 'Administrator Control Panel',
+          sub: 'Platform stats, user management & audit logs',
+          icon: Icons.admin_panel_settings_outlined,
+        ),
+      ..._items,
+    ];
     return ListView.separated(
       padding: const EdgeInsets.all(16),
-      itemCount: _items.length,
+      itemCount: items.length,
       separatorBuilder: (_, __) => const SizedBox(height: 6),
       itemBuilder: (ctx, i) {
-        final item = _items[i];
+        final item = items[i];
         return Card(
           child: ListTile(
             leading: Icon(item.icon, color: const Color(0xFF0D9488)),

@@ -4,10 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tasksync_pro/app/providers.dart';
 import 'package:tasksync_pro/core/database/local_database.dart';
+import 'package:tasksync_pro/core/router/app_router.dart';
 import 'package:tasksync_pro/main.dart';
 
 void main() {
-  testWidgets('TaskSyncProApp renders Smart Dashboard and 5 navigation tabs',
+  testWidgets('TaskSyncProApp renders Public Landing Page and routes to Dashboard',
       (tester) async {
     final inMemoryDb = AppDatabase(NativeDatabase.memory());
 
@@ -22,6 +23,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('TaskSync Pro'), findsOneWidget);
+    expect(find.text('Create Free Account'), findsWidgets);
+    expect(find.text('Sign In'), findsWidgets);
+
+    appRouter.go('/dashboard');
+    await tester.pumpAndSettle();
+
     expect(find.text('Smart Dashboard'), findsOneWidget);
     expect(find.text('Dashboard'), findsOneWidget);
     expect(find.text('Tasks'), findsOneWidget);

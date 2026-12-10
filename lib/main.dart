@@ -18,10 +18,15 @@ Future<void> main() async {
   final savedAccent = await SettingsPersistence.loadAccentColor();
   final savedFontScale = await SettingsPersistence.loadFontScale();
   final savedLocale = await SettingsPersistence.loadLocale();
+  final activeUid = SupabaseService.currentUserId;
+  final activeRole = activeUid != null
+      ? await SupabaseService.fetchUserRole(activeUid)
+      : 'registered_user';
 
   runApp(
     ProviderScope(
       overrides: [
+        userRoleProvider.overrideWith((_) => activeRole),
         if (savedTheme != null) themeChoiceProvider.overrideWith((_) => savedTheme),
         if (savedAccent != null)
           accentColorProvider.overrideWith((_) => savedAccent),

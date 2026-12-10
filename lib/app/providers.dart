@@ -19,6 +19,8 @@ final currentUserIdProvider = StateProvider<String>((ref) {
   return SupabaseService.currentUserId ?? 'local-user-default';
 });
 
+final userRoleProvider = StateProvider<String>((ref) => 'registered_user');
+
 final activeWorkspaceIdProvider = StateProvider<String>((ref) {
   return 'ws-personal-default';
 });
