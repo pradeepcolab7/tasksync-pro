@@ -17,7 +17,7 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(inMemoryDb),
         ],
-        child: const TaskSyncProApp(),
+        child: const TaskSyncProApp(skipBootstrap: true),
       ),
     );
     await tester.pump(const Duration(milliseconds: 200));
